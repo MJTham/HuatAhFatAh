@@ -1,0 +1,7 @@
+{
+  "name": "Auntie Nutri: CNY Snack Judger",
+  "description": "Upload or snap a photo of your Malaysian Chinese New Year snacks and let Auntie Siew Lan judge your life choices with sarcastic nutrition advice.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}

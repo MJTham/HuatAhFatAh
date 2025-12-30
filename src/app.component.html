@@ -1,0 +1,152 @@
+
+<div class="min-h-screen flex flex-col items-center p-4 pb-12">
+  
+  <!-- Header -->
+  <header class="text-center mb-8 mt-4">
+    <div class="inline-block bg-red-600 text-white px-4 py-1 rounded-full text-xs font-bold mb-2 uppercase tracking-widest shadow-lg">
+      LHDN (Lembaga Health Di-diet Network) Approved
+    </div>
+    <h1 class="text-4xl md:text-5xl font-brand font-bold text-red-800 drop-shadow-sm">
+      Auntie Nutri
+    </h1>
+    <p class="text-red-600 font-medium italic mt-1">"Aiyo, eat some more lah..."</p>
+  </header>
+
+  <!-- Main Interaction Area -->
+  <main class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border-4 border-red-100 relative">
+    
+    <!-- Camera View -->
+    @if (isCameraActive()) {
+      <div class="relative bg-black aspect-[3/4] flex items-center justify-center">
+        <video #videoElement autoplay playsinline class="w-full h-full object-cover"></video>
+        <div class="absolute bottom-6 left-0 right-0 flex justify-center gap-4">
+          <button (click)="capturePhoto()" class="bg-white text-red-600 p-4 rounded-full shadow-xl hover:scale-110 transition-transform active:scale-95">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
+          <button (click)="stopCamera()" class="bg-gray-800 text-white p-4 rounded-full shadow-xl hover:bg-gray-700">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    } @else if (capturedImage()) {
+      <!-- Image Display -->
+      <div class="relative bg-gray-100 aspect-[3/4]">
+        <img [src]="capturedImage()" class="w-full h-full object-cover" alt="Captured food">
+        
+        <!-- Loading Overlay -->
+        @if (isLoading()) {
+          <div class="absolute inset-0 bg-red-900/60 backdrop-blur-sm flex flex-col items-center justify-center p-8 text-center text-white">
+            <div class="w-16 h-16 border-4 border-white border-t-transparent rounded-full animate-spin mb-6"></div>
+            <p class="text-xl font-brand font-medium animate-pulse">{{ currentLoadingMsg() }}</p>
+          </div>
+        }
+      </div>
+    } @else {
+      <!-- Empty State / Menu -->
+      <div class="p-12 flex flex-col items-center justify-center space-y-6 aspect-[3/4]">
+        <div class="w-32 h-32 bg-red-50 rounded-full flex items-center justify-center text-red-400 mb-4">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <h2 class="text-2xl font-bold text-gray-800 text-center">Let Auntie Siew Lan check your snacks!</h2>
+        <p class="text-gray-500 text-center px-4">Don't hide from me, I know how much Bak Kwa you ate yesterday.</p>
+        
+        <div class="flex flex-col w-full gap-3 pt-4">
+          <button (click)="startCamera()" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-4 px-6 rounded-2xl flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M4 5a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V7a2 2 0 00-2-2h-1.586a1 1 0 01-.707-.293l-1.172-1.172A1 1 0 0011.828 3H8.172a1 1 0 00-.707.293L6.293 4.707A1 1 0 015.586 5H4zm6 9a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd" />
+            </svg>
+            Snap Snack Photo
+          </button>
+          <button (click)="triggerUpload()" class="w-full bg-orange-100 hover:bg-orange-200 text-orange-800 font-bold py-4 px-6 rounded-2xl flex items-center justify-center gap-2 transition-all active:scale-95">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM6.293 6.707a1 1 0 010-1.414l3-3a1 1 0 011.414 0l3 3a1 1 0 01-1.414 1.414L11 5.414V13a1 1 0 11-2 0V5.414L7.707 6.707a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+            </svg>
+            Upload from Gallery
+          </button>
+        </div>
+      </div>
+    }
+
+    <!-- Result Area -->
+    @if (verdict()) {
+      <div class="p-6 bg-red-50 animate-in slide-in-from-bottom-4 duration-500">
+        <div class="bg-white rounded-2xl p-6 shadow-md border-2 border-red-100 relative overflow-hidden">
+          
+          <!-- Stamp Overlay -->
+          <div class="absolute -top-1 -right-4 rotate-12 opacity-10">
+            <div class="text-6xl font-black text-red-900 border-8 border-red-900 px-4 py-2">JUDGED</div>
+          </div>
+
+          <div class="flex items-center gap-4 mb-4">
+            <div class="bg-red-100 text-red-600 p-3 rounded-xl">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-xs font-bold text-red-500 uppercase tracking-widest">Auntie's Verdict</h3>
+              <p class="text-xl font-bold text-gray-800">{{ verdict()?.food_name }}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 mb-6">
+            <div class="bg-red-50 p-4 rounded-xl border border-red-100">
+              <p class="text-xs text-red-400 font-bold mb-1">CALORIES</p>
+              <p class="text-3xl font-brand font-bold text-red-700">~{{ verdict()?.calories_estimate }}</p>
+            </div>
+            <div class="bg-orange-50 p-4 rounded-xl border border-orange-100">
+              <p class="text-xs text-orange-400 font-bold mb-1">JOGGING</p>
+              <p class="text-3xl font-brand font-bold text-orange-700">{{ verdict()?.jogging_minutes }}<span class="text-sm">m</span></p>
+            </div>
+          </div>
+
+          <div class="bg-gray-50 p-4 rounded-xl relative border-l-4 border-red-600 italic">
+             <span class="absolute -top-2 -left-1 text-4xl text-red-200 select-none">"</span>
+             <p class="text-gray-700 leading-relaxed font-medium">
+                {{ verdict()?.comment }}
+             </p>
+             <span class="absolute -bottom-6 -right-1 text-4xl text-red-200 rotate-180 select-none">"</span>
+          </div>
+
+          <button (click)="reset()" class="w-full mt-8 bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 rounded-xl transition-all">
+            Scan Another One Lah
+          </button>
+        </div>
+      </div>
+    }
+
+    <!-- Error State -->
+    @if (error()) {
+      <div class="p-6 bg-red-50">
+        <div class="bg-white p-4 rounded-xl border-2 border-red-200 flex items-start gap-3">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-red-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <div>
+            <p class="text-red-800 font-bold">Aiyo!</p>
+            <p class="text-red-600 text-sm">{{ error() }}</p>
+            <button (click)="reset()" class="mt-2 text-xs font-bold text-red-800 underline">Try again</button>
+          </div>
+        </div>
+      </div>
+    }
+
+  </main>
+
+  <footer class="mt-8 text-center text-red-300 text-xs">
+    <p>© 2024 Uncle & Auntie Tech Solutions Sdn Bhd.</p>
+    <p>Don't take Auntie too seriously, but really lah, eat less fried stuff.</p>
+  </footer>
+
+  <!-- Hidden elements -->
+  <canvas #canvasElement class="hidden"></canvas>
+  <input #fileInput type="file" accept="image/*" class="hidden" (change)="onFileSelected($event)">
+
+</div>
